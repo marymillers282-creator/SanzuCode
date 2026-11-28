@@ -1,0 +1,132 @@
+/*
+ * Sanzu dock — liquid controls.
+ *
+ * Only active while a wallpaper is painted (`html[data-sanzu-wallpaper]`), so the flat treatment stays the default and
+ * the dock earns its glass look exactly when there is something behind it. Everything here is transform/opacity work on
+ * a single pseudo-element, so hovering the bar does not trigger layout.
+ */
+
+html[data-sanzu-wallpaper] .sanzu-dock-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+html[data-sanzu-wallpaper] .sanzu-dock-button > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* The glass is the bar and the blob, not the button fill: wallpaper shows through, the blob does the liquid work. */
+html[data-sanzu-wallpaper] .sanzu-dock-button {
+  background-color: transparent;
+}
+
+/* The blob: a soft accent pool that swells from the middle and drifts its corner radii like a settling drop. */
+html[data-sanzu-wallpaper] .sanzu-dock-button::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  z-index: 0;
+  border-radius: 42% 58% 52% 48% / 48% 44% 56% 52%;
+  background: radial-gradient(
+    62% 62% at 50% 50%,
+    color-mix(in oklab, var(--v2-icon-icon-accent) 42%, transparent),
+    transparent 72%
+  );
+  opacity: 0;
+  transform: scale(0.55);
+  transition:
+    opacity 220ms ease,
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 700ms ease;
+  pointer-events: none;
+}
+
+html[data-sanzu-wallpaper] .sanzu-dock-button:hover::before,
+html[data-sanzu-wallpaper] .sanzu-dock-button:focus-visible::before {
+  opacity: 1;
+  transform: scale(1);
+  border-radius: 58% 42% 46% 54% / 54% 58% 42% 46%;
+}
+
+html[data-sanzu-wallpaper] .sanzu-dock-button:hover {
+  border-radius: 14px 10px 15px 11px;
+  transform: translateY(-0.5px);
+}
+
+/* Press: the drop flattens and widens instead of the whole button snapping. */
+html[data-sanzu-wallpaper] .sanzu-dock-button:active {
+  transform: scale(0.955);
+  border-radius: 11px 15px 10px 14px;
+  transition-duration: 90ms;
+}
+
+html[data-sanzu-wallpaper] .sanzu-dock-button:active::before {
+  transform: scale(1.15);
+  opacity: 0.85;
+}
+
+/* Sheen: one pass of light across the label on hover, clipped to the button's rounded box. */
+html[data-sanzu-wallpaper] .sanzu-dock-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    104deg,
+    transparent 30%,
+    color-mix(in oklab, var(--v2-text-text-inverse) 22%, transparent) 48%,
+    transparent 66%
+  );
+  transform: translateX(-130%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-sanzu-wallpaper] .sanzu-dock-button:hover::after {
+  animation: sanzu-dock-sheen 720ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+@keyframes sanzu-dock-sheen {
+  0% {
+    transform: translateX(-130%);
+    opacity: 0;
+  }
+
+  22% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateX(130%);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  [data-slot="sanzu-dock-bar"] span {
+    display: none;
+  }
+
+  .sanzu-dock-button {
+    padding-inline: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-sanzu-wallpaper] .sanzu-dock-button,
+  html[data-sanzu-wallpaper] .sanzu-dock-button::before {
+    transition-duration: 1ms;
+  }
+
+  html[data-sanzu-wallpaper] .sanzu-dock-button:hover::after {
+    animation: none;
+  }
+}

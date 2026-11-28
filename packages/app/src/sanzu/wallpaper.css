@@ -1,0 +1,79 @@
+/*
+ * Sanzu wallpaper glass.
+ *
+ * The shell paints the chosen image across the window; these rules let the structural surfaces show it. Only `deep` and
+ * `base` are opened, so menus, dialogs and raised cards keep the contrast they were designed with. The attribute is on
+ * `html`, so removing a wallpaper restores every surface in one style recalculation.
+ */
+
+html[data-sanzu-wallpaper],
+html[data-sanzu-wallpaper] body {
+  background-color: transparent !important;
+}
+
+html[data-sanzu-wallpaper] .bg-v2-background-bg-deep {
+  background-color: transparent;
+}
+
+html[data-sanzu-wallpaper] .bg-v2-background-bg-base {
+  background-color: transparent;
+}
+
+/*
+ * The image layer. Chromium already resamples a downscaled <img> with a good filter, so the job here is to keep the
+ * composite on the GPU and out of the layout path: no backface redraw, and no filter pass when the user has not asked
+ * for blur. The grade itself is one inline filter string in the component.
+ */
+[data-slot="sanzu-wallpaper-image"] {
+  image-rendering: auto;
+  backface-visibility: hidden;
+}
+
+/* No background colour on the container, so nothing shows through the image. */
+
+/*
+ * The glass layer. Frosted, not opaque: the wallpaper shows through with blur and a soft tint, and the rim light sells
+ * the edge instead of the fill. The dock bar, its status pill and the open panels are the visible glass surfaces; the
+ * buttons themselves stay transparent so the wash is what you see.
+ */
+html[data-sanzu-wallpaper] [data-slot="sanzu-dock-bar"],
+html[data-sanzu-wallpaper] [data-slot="sanzu-dock-bar-right"],
+html[data-sanzu-wallpaper] [data-slot="sanzu-dock-status"],
+html[data-sanzu-wallpaper] [data-slot="sanzu-wallpaper-panel"],
+html[data-sanzu-wallpaper] [data-slot="sanzu-appearance-panel"] {
+  background: color-mix(in srgb, var(--v2-background-bg-base) 38%, transparent);
+  border-color: color-mix(in srgb, var(--v2-border-border-base) 60%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  backdrop-filter: blur(18px) saturate(1.7);
+}
+
+html[data-sanzu-wallpaper] [data-slot="sanzu-dock-bar"]::before,
+html[data-sanzu-wallpaper] [data-slot="sanzu-dock-bar"]::after,
+html[data-sanzu-wallpaper] [data-slot="sanzu-dock-bar-right"]::before,
+html[data-sanzu-wallpaper] [data-slot="sanzu-dock-bar-right"]::after,
+html[data-sanzu-wallpaper] [data-slot="sanzu-dock-status"]::before,
+html[data-sanzu-wallpaper] [data-slot="sanzu-dock-status"]::after,
+html[data-sanzu-wallpaper] [data-slot="sanzu-wallpaper-panel"]::before,
+html[data-sanzu-wallpaper] [data-slot="sanzu-wallpaper-panel"]::after,
+html[data-sanzu-wallpaper] [data-slot="sanzu-appearance-panel"]::before,
+html[data-sanzu-wallpaper] [data-slot="sanzu-appearance-panel"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+html[data-sanzu-wallpaper] [data-slot="sanzu-dock-bar"]::after,
+html[data-sanzu-wallpaper] [data-slot="sanzu-dock-bar-right"]::after,
+html[data-sanzu-wallpaper] [data-slot="sanzu-dock-status"]::after,
+html[data-sanzu-wallpaper] [data-slot="sanzu-wallpaper-panel"]::after,
+html[data-sanzu-wallpaper] [data-slot="sanzu-appearance-panel"]::after {
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    transparent 28%,
+    color-mix(in srgb, var(--v2-text-text-inverse) 14%, transparent) 47%,
+    transparent 66%
+  );
+  opacity: 0;
+}
